@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Member Atlas | Directory demo</title>
+<style>
+body{margin:0;background:#faf9f5;color:#162f38;font:16px/1.5 system-ui,sans-serif}
+main,header,footer{width:min(1100px,91%);margin:auto}
+header,footer{display:flex;gap:1rem;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:1.4rem 0}
+header{border-bottom:1px solid #d3dcd6}
+header b{font-size:1.3rem;letter-spacing:-.04em}
+header b:before{content:"✳";font-size:1.6rem;color:#075b50;margin-right:.5rem}
+header span,footer{color:#4f6563;font-size:.92rem}
+main{padding-top:1rem}
+[hidden]{display:none!important}
+.atlas {--pine:#075b50;--ink:#162f38;--line:#c4d6d1;color:var(--ink);font:1rem/1.55 system-ui,sans-serif;padding-block:1rem}
+.atlas * {box-sizing:border-box}
+.atlas h2,.atlas h3 {font-family:inherit;font-weight:700;line-height:1.2;color:var(--ink);letter-spacing:-.035em}
+.atlas h2 {font-size:clamp(1.7rem,4vw,2.5rem);margin:0 0 1.3rem}
+.atlas h3 {font-size:1.35rem;margin:1rem 0 .25rem}
+.atlas form {display:grid;gap:1rem}
+.atlas .atlas-search {display:flex;align-items:end;flex-wrap:wrap;background:#f0f6f3;padding:1.25rem;border-radius:1rem}
+.atlas-search label {flex:1 1 11rem;min-width:0}
+.atlas label,.atlas-count {font-weight:600;font-size:.94rem}
+.atlas input:not([type=checkbox]),.atlas textarea {display:block;margin:.35rem 0 0;width:100%;font:400 1rem/1.5 system-ui;color:var(--ink);background:white;border:1px solid #728b85;border-radius:.5rem;padding:.72rem}
+.atlas button {background:var(--pine);border:none;color:white;font:600 1rem/1.5 system-ui;border-radius:.5rem;padding:.8rem 1.25rem;cursor:pointer}
+.atlas button:hover {background:#043e36}
+.atlas a,.atlas summary {font-weight:600;color:var(--pine);text-decoration:underline;text-underline-offset:.2em;cursor:pointer}
+.atlas :focus-visible {outline:3px solid #2563bb;outline-offset:3px}
+.atlas-search a {padding:.8rem .25rem}
+.atlas-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr));gap:1rem}
+.atlas article {border:1px solid var(--line);border-top:4px solid var(--pine);border-radius:.9rem;padding:1.4rem;display:flex;flex-direction:column;align-items:start;overflow-wrap:anywhere;background:white}
+.atlas article a {margin-top:auto}
+.atlas article strong {color:var(--pine);font-size:.95rem}
+.atlas-city {background:#e1f4ec;color:#075145;border-radius:1rem;padding:.2rem .7rem;font-size:.85rem;font-weight:600}
+.atlas nav {display:flex;flex-wrap:wrap;gap:1rem;margin-top:1.4rem}
+.atlas-editor {max-width:40rem}
+.atlas details {margin-top:1.5rem}
+.atlas details button {background:#8c2825}
+</style></head><body>
+<header><b>Member Atlas</b><span>WordPress directory demo · Fictional data</span></header>
+<main>    <section class="atlas" aria-label="Member directory">
+        <h2>Find a member</h2>
+        <form method="get" role="search" action="" class="atlas-search">
+                        <label>Name or specialty<input type="search" name="atlas_q" value="" placeholder="Try architecture"></label>
+            <label>City<input name="atlas_city" value="" placeholder="Any city"></label>
+            <button>Search</button>
+            <a href="./index.html">Reset</a>
+        </form>
+        <p class="atlas-count">6 members</p>
+                <div class="atlas-grid">
+                    <article>
+                <span class="atlas-city">Lagos</span>
+                <h3>Ada Okafor</h3>
+                <strong>Architect</strong>
+                <p>I design compact homes with shaded courtyards and space for growing families.</p>
+                            </article>
+                    <article>
+                <span class="atlas-city">Abuja</span>
+                <h3>Daniel Musa</h3>
+                <strong>Surveyor</strong>
+                <p>I prepare condition reports for residential buyers before they commit to a purchase.</p>
+                            </article>
+                    <article>
+                <span class="atlas-city">Lagos</span>
+                <h3>Ife Bello</h3>
+                <strong>Interior designer</strong>
+                <p>I help owners turn older flats into bright, practical spaces for long-term tenants.</p>
+                            </article>
+                    <article>
+                <span class="atlas-city">Leeds</span>
+                <h3>James Morgan</h3>
+                <strong>Property manager</strong>
+                <p>I coordinate repairs and planned maintenance for small apartment buildings.</p>
+                            </article>
+                    <article>
+                <span class="atlas-city">Bristol</span>
+                <h3>Maya Patel</h3>
+                <strong>Architect</strong>
+                <p>I specialise in accessible conversions and energy upgrades for period homes.</p>
+                            </article>
+                    <article>
+                <span class="atlas-city">Onitsha</span>
+                <h3>Tomi Eze</h3>
+                <strong>Quantity surveyor</strong>
+                <p>I help building teams compare supplier quotes and track renovation costs.</p>
+                            </article>
+                </div>
+            </section>
+    
+<p hidden id="empty">No matches. Try another name or clear the city filter.</p></main>
+<footer>Chigozie Emmanuel · Member Atlas 1.0 <span>Offline preview · Search runs in this browser</span></footer>
+<script>
+const form=document.querySelector('form'), cards=[...document.querySelectorAll('article')];
+const count=document.querySelector('.atlas-count');
+count.setAttribute('aria-live','polite');
+function filterCards(){
+ const q=form.atlas_q.value.trim().toLowerCase(), city=form.atlas_city.value.trim().toLowerCase();
+ let found=0;
+ for(const card of cards){
+  const matches=['h3','strong'].some(sel=>card.querySelector(sel).textContent.toLowerCase().includes(q));
+  card.hidden=!matches || !!(city && card.querySelector('span').textContent.toLowerCase()!==city);
+  if(!card.hidden) found++;
+ }
+ count.textContent=found+' member'+(found===1?'':'s');
+ document.querySelector('#empty').hidden=found!==0;
+}
+form.onsubmit=e=>{e.preventDefault();filterCards()};
+form.querySelector('a').onclick=e=>{e.preventDefault();form.reset();filterCards();form.atlas_q.focus()};
+</script></body></html>

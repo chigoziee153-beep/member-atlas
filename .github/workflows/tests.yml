@@ -1,0 +1,38 @@
+name: WordPress integration tests
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  wordpress:
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: local_ci_only
+          MYSQL_DATABASE: atlas
+          MYSQL_ROOT_HOST: '%'
+        ports:
+          - 3306:3306
+        options: --health-cmd="mysqladmin ping -h localhost" --health-interval=5s --health-timeout=5s --health-retries=15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: mysqli
+          tools: wp-cli
+      - name: Lint and run on a fresh site
+        run: |
+          set -eu
+          for file in *.php tests/*.php; do php -l "$file"; done
+          mkdir "$RUNNER_TEMP/wp"
+          cd "$RUNNER_TEMP/wp"
+          wp core download
+          wp config create --dbname=atlas --dbuser=root --dbpass=local_ci_only --dbhost=127.0.0.1
+          wp config set ATLAS_TEST true --raw
+          wp core install --url=http://atlas.test --title=Atlas --admin_user=developer --admin_password="$(openssl rand -hex 20)" --admin_email=admin@example.invalid --skip-email
+          cp -R "$GITHUB_WORKSPACE" wp-content/plugins/member-atlas
+          wp plugin activate member-atlas
+          wp eval-file wp-content/plugins/member-atlas/tests/integration.php | tee results.txt
+          test "$(grep -c '^PASS ' results.txt)" -eq 25
